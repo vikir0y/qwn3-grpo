@@ -6,14 +6,14 @@ from reasoning_from_scratch.ch04 import (
     generate_text_top_p_stream_cache,
     top_p_filter,
 )
-from utils import raw_prompt
-
 if __package__:
     # Used by: python -m src.inference
     from .model import get_model_and_tokenizer
+    from .utils import raw_prompt
 else:
     # Used by: python src/inference.py (including VS Code's Run button)
     from model import get_model_and_tokenizer
+    from utils import raw_prompt
 
 
 @torch.no_grad()

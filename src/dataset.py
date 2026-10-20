@@ -5,6 +5,8 @@ from pprint import pprint
 
 def load_math_train(local_path="data/math_train.json", save_copy=True):
     local_path = Path(local_path)
+    if not local_path.is_absolute():
+        local_path = Path(__file__).resolve().parent.parent / local_path
     url = (
         "https://raw.githubusercontent.com/rasbt/"
         "math_full_minus_math500/refs/heads/main/"
@@ -29,6 +31,7 @@ def load_math_train(local_path="data/math_train.json", save_copy=True):
 
         data = r.json()
         if save_copy:
+            local_path.parent.mkdir(parents=True, exist_ok=True)
             with local_path.open("w", encoding="utf-8") as f:
                 json.dump(data, f, indent=2)
     return data

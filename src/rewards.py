@@ -53,3 +53,34 @@ for text in rollouts:
     print(f"Logprob: {logprob.item():.4f}\n")
 
     rollout_logps.append(logprob)
+
+
+logps = torch.stack(rollout_logps)
+
+# The way we calculate the policy gradient loss
+# is by multiplying each rollouts sequence log probability by its advantage, 
+# and then taking the mean across rollouts and applying a negative sign.
+
+# we use .detach() on the advantages because they are treated as
+# fixed learning signals, preventing gradients from flowing back
+# throught the advantage computation.
+
+# %% [markdown]
+# policy gradient loss used in GRPO:
+# $$
+# \begin{aligned}
+# L_{PG} = -\frac{1}{N} \sum_{i=1}^{N} A_i \sum_{t=1}^{T_i} \log p_w \left( y_t^{(i)} \mid y_{<t}^{(i)}, x^{(i)} \right)
+# \end{aligned}
+# $$
+# $$
+# N denotes the number of rollouts.
+# 𝑦𝑡(𝑖), …, 𝑦𝑇ᵢ(𝑖) are the tokens of the i-th generated response of length 𝑇𝑖.
+# 𝑦<𝑡(𝑖) represents all previously generated tokens in that response.
+# 𝑥(𝑖) is the corresponding input prompt.
+# 𝐴𝑖 is the advantage of the full rollout.
+# $$
+
+# %%
+pg_loss = -(advantages.detach() * logps).mean()
+print(logps)
+print(pg_loss)

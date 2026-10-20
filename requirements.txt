@@ -1,0 +1,3 @@
+reasoning-from-scratch==0.2.0
+requests>=2.31
+torch>=2.7.1,<2.11
