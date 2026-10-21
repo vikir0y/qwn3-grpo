@@ -1,7 +1,19 @@
 import torch
 from reasoning_from_scratch.ch03 import render_prompt
-from inference import sample_response, sequence_logprob
-from rewards import reward_rlvr
+from pprint import pprint
+
+if __package__:
+    # Used by: python -m src.grpo_loss
+    from .dataset import load_math_train
+    from .inference import sample_response, sequence_logprob_draft
+    from .model import get_model_and_tokenizer
+    from .rewards import reward_rlvr
+else:
+    # Used by: python src/grpo_loss.py
+    from dataset import load_math_train
+    from inference import sample_response, sequence_logprob_draft
+    from model import get_model_and_tokenizer
+    from rewards import reward_rlvr
 
 def compute_grpo_loss(
     model,
@@ -34,7 +46,7 @@ def compute_grpo_loss(
 
         reward = reward_rlvr(text, example["answer"])
 
-        logp = sequence_logprob(model, token_ids, prompt_len)
+        logp = sequence_logprob_draft(model, token_ids, prompt_len)
 
         roll_logps.append(logp)
         roll_rewards.append(reward)
@@ -66,3 +78,26 @@ def compute_grpo_loss(
         "samples": samples,
         "loss_tensor": loss,
     }
+
+
+def main():
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    math_train = load_math_train()
+    model, tokenizer = get_model_and_tokenizer("base", device=device)
+    torch.manual_seed(123)
+
+    stats = compute_grpo_loss(
+        model=model,
+        tokenizer=tokenizer,
+        example=math_train[4],
+        device=device,
+        num_rollouts=2,
+        max_new_tokens=256,
+        temperature=0.8,
+        top_p=0.9,
+    )
+    pprint(stats)
+
+
+if __name__ == "__main__":
+    main()

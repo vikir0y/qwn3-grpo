@@ -36,6 +36,7 @@ def load_math_train(local_path="data/math_train.json", save_copy=True):
                 json.dump(data, f, indent=2)
     return data
 
-math_train = load_math_train()
-print("Dataset size:", len(math_train))
-pprint(math_train[4])
+if __name__ == "__main__":
+    math_train = load_math_train()
+    print("Dataset size:", len(math_train))
+    pprint(math_train[4])
