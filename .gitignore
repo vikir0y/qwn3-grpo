@@ -3,3 +3,6 @@
 
 # Downloaded model weights and tokenizer files
 /src/qwen3/
+
+# Training checkpoints
+checkpoints/

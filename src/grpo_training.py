@@ -3,13 +3,18 @@ import time
 import csv
 from pathlib import Path
 from grpo_loss import compute_grpo_loss
+from reasoning_from_scratch.ch02 import get_device
 
 if __package__:
     # Used by: python -m src.grpo_loss
+    from .model import get_model_and_tokenizer
     from .grpo_loss import compute_grpo_loss
+    from .dataset import load_math_train
 else:
     # Used by: python src/grpo_loss.py
+    from model import get_model_and_tokenizer
     from grpo_loss import compute_grpo_loss
+    from dataset import load_math_train
 
 def train_rlvr_grpo(
     model,
@@ -23,7 +28,7 @@ def train_rlvr_grpo(
     top_p=0.9,
     lr=1e-5,
     checkpoint_every=50,
-    checkpoint_dir=".",
+    checkpoint_dir=Path(__file__).resolve().parent.parent / "checkpoints",
     csv_log_path=None,
 ):
     if steps is None:
@@ -127,6 +132,29 @@ def append_csv_metrics(
             f"{step_idx},{total_steps},{loss:.6f},{reward_avg:.6f},"
             f"{avg_response_len:.6f}\n"
         )
+
+
+device = get_device()
+model, tokenizer = get_model_and_tokenizer("base", device="cuda")
+math_train = load_math_train()
+model.to(device)
+
+torch.manual_seed(0)
+
+train_rlvr_grpo(
+    model=model,
+    tokenizer=tokenizer,
+    math_data=math_train,
+    device=device,
+    steps=50,
+    num_rollouts=4,
+    max_new_tokens=512,
+    temperature=0.8,
+    top_p=0.9,
+    lr=1e-5,
+    checkpoint_every=10,
+    checkpoint_dir=Path(__file__).resolve().parent.parent / "checkpoints",
+)
 
 
     
